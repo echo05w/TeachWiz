@@ -186,7 +186,7 @@ test('schema v4 databases migrate to v5 with existing listings intact and empty 
     store.close();
   }
   const migrated = new DatabaseSync(filename);
-  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 5);
+  assert.equal(migrated.prepare('PRAGMA user_version').get().user_version, 6);
   assert.equal(migrated.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
   migrated.close();
 });

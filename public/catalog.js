@@ -1,5 +1,6 @@
 import { preparationCategories, skillLevels, instructionLanguages, deliveryModes } from './catalog-options.js';
 import { node, listingCard, listingDetails } from './catalog-view.js';
+import { trialPanel } from './trials.js';
 
 const page = document.querySelector('[data-catalog]');
 const mode = page.dataset.catalog;
@@ -105,8 +106,13 @@ async function load() {
     if (!response.ok) throw new Error(result.error || 'Could not load listings.');
     if (current !== requestNumber) return;
     if (mode === 'listing') {
-      document.getElementById('listing-detail').replaceChildren(listingDetails(result.listing));
+      const detail = document.getElementById('listing-detail');
+      detail.replaceChildren(listingDetails(result.listing));
       document.title = `${result.listing.providerName} — TeachWiz`;
+      // Above the phone contact bar, which sticks to the bottom of the listing.
+      trialPanel(result.listing).then((panel) => {
+        if (current === requestNumber) detail.insertBefore(panel, detail.querySelector('.listing-contact-bar'));
+      });
       status.textContent = ''; return;
     }
     for (const item of mode === 'home' ? result.listings.slice(0, 3) : result.listings) list.append(listingCard(item));

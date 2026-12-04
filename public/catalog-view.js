@@ -1,4 +1,5 @@
 import { preparationCategories, providerTypes, skillLevels, instructionLanguages, deliveryModes } from './catalog-options.js';
+import { isSaved, setSaved } from './saved-listings.js';
 
 const money = (amount) => new Intl.NumberFormat('en-US').format(amount).replaceAll(',', ' ');
 const feeText = (fee) => fee == null ? 'Monthly fee not listed' : `${money(fee)} UZS/month`;
@@ -32,6 +33,29 @@ export function contactActions(item, className = 'contact') {
   return actions.childElementCount ? actions : null;
 }
 
+// Adds or removes the listing from the shortlist shown on /saved. Both labels stay in the button and
+// CSS shows the one matching aria-pressed, so the translated text never changes in place. Each label
+// names its own locale key: "Saved" alone would otherwise pick up the plural menu label.
+export function saveButton(item) {
+  const button = node('button', '', 'btn save-toggle');
+  button.type = 'button';
+  const label = (text, key, className) => {
+    const span = node('span', text, className);
+    span.setAttribute('data-i18n-auto-key', key);
+    return span;
+  };
+  const icon = node('span', '', 'save-icon'); icon.setAttribute('aria-hidden', 'true');
+  button.append(icon, label('Save', 'listing_save', 'save-off'), label('Saved', 'listing_saved', 'save-on'));
+  button.setAttribute('aria-pressed', String(isSaved(item.id)));
+  button.addEventListener('click', () => {
+    const saved = button.getAttribute('aria-pressed') !== 'true';
+    const stored = setSaved(item.id, saved).includes(item.id);
+    button.setAttribute('aria-pressed', String(stored));
+    button.dispatchEvent(new CustomEvent('teachwiz:saved', { bubbles: true, detail: { id: item.id, saved: stored } }));
+  });
+  return button;
+}
+
 export function listingCard(item) {
   const card = node('article', '', 'panel card catalog-card');
   const main = node('div', '', 'card-main');
@@ -58,7 +82,7 @@ export function listingCard(item) {
   const price = node('div', '', 'card-price'); price.append(node('div', feeText(item.monthlyFee), item.monthlyFee == null ? 'price-note' : 'price'));
   if (item.lessonFee != null) price.append(node('div', lessonFeeText(item.lessonFee), 'price-note'));
   if (leads) price.append(leads);
-  price.append(action);
+  price.append(action, saveButton(item));
   card.append(price);
   return card;
 }
@@ -69,6 +93,8 @@ export function listingDetails(item) {
   const tags = node('div', '', 'tags');
   for (const value of [providerTypes[item.providerType], ...item.subjects, ...item.preparationCategories.map((key) => preparationCategories[key])]) tags.append(node('span', value, 'tag'));
   fragment.append(tags);
+  const save = node('div', '', 'listing-save'); save.append(saveButton(item));
+  fragment.append(save);
   fragment.append(node('p', ratingText(item), item.reviewCount ? 'rating catalog-rating' : 'muted'));
   const about = node('section', '', 'panel');
   about.append(node('h2', 'About these lessons'), node('p', item.description, 'listing-description'));

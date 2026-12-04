@@ -90,3 +90,25 @@ export function ratingInput(body) {
   if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) fail('Rating must be an integer from 1 to 5.');
   return { rating: body.rating, text: text(body.text, 'Review', 2000) };
 }
+
+// Trial lesson requests: a student asks a listing's provider for a trial lesson and the provider answers.
+function uuid(value, label) {
+  const id = text(value, label, 36);
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) fail(`Invalid ${label}.`);
+  return id;
+}
+
+export function trialRequestInput(body) {
+  fields(body, ['listingId', 'preferredTime', 'message']);
+  return {
+    listingId: uuid(body.listingId, 'listing ID'),
+    preferredTime: text(body.preferredTime, 'Preferred time', 120),
+    message: text(body.message, 'Message', 500, false),
+  };
+}
+
+export function trialResponseInput(body) {
+  fields(body, ['id', 'decision', 'note']);
+  if (!['accepted', 'declined'].includes(body.decision)) fail('Choose accepted or declined.');
+  return { id: uuid(body.id, 'request ID'), decision: body.decision, note: text(body.note, 'Reply', 300, false) };
+}

@@ -6,6 +6,8 @@
   <title>Saved — TeachWiz</title>
   <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/catalog.css">
+  <script type="module" src="/saved.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -16,9 +18,14 @@
       <a class="btn login-link" href="/login">Log in</a>
     </div>
   </header>
-  <main class="narrow-page stack">
-    <h1 class="page-title">Saved</h1>
-    <section class="panel empty">
+  <main class="listing-page saved-page">
+    <div class="stack">
+      <h1 class="page-title">Saved</h1>
+      <p class="muted">Your shortlist is kept in this browser, so it works without an account.</p>
+    </div>
+    <p class="status" id="saved-status" role="status" aria-live="polite"></p>
+    <div class="result-list" id="saved-list"></div>
+    <section class="panel empty" id="saved-empty">
       <div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
       <h2>No saved centers yet</h2>
       <p class="muted">Tutors and learning centers you save will appear here, so you can compare them later.</p>

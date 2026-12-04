@@ -91,3 +91,10 @@
 @media (min-width: 1001px) {
   .listing-contact-bar { display: none; }
 }
+/* Saved listings: the Save toggle shows the label that matches its state */
+.save-toggle .save-icon::before { content: '♡'; font-size: 17px; line-height: 1; }
+.save-toggle[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.save-toggle[aria-pressed="true"] .save-icon::before { content: '♥'; }
+.save-toggle[aria-pressed="true"] .save-off, .save-toggle[aria-pressed="false"] .save-on { display: none; }
+.listing-save { display: flex; }
+.saved-page .status:empty { display: none; }
