@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- Owners can remove their own listing from the account page, after confirming in place. A listing with waiting trial requests can't be removed until those requests are answered, so no student request disappears unanswered. New API: `POST /api/listings/delete`.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -34,7 +39,8 @@ First version, built by team PATRIOTS for the midterm.
 - Uzbek, Russian and English interface, with responsive pages for phone, tablet and desktop.
 - CI pipeline that runs the tests on pushes to main and on pull requests.
 
-[Unreleased]: https://github.com/mahmudcoding/TeachWiz/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/echo05w/TeachWiz/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/echo05w/TeachWiz/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mahmudcoding/TeachWiz/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mahmudcoding/TeachWiz/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mahmudcoding/TeachWiz/releases/tag/v0.1.0
