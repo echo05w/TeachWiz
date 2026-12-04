@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to TeachWiz are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-04
+
+### Added
+- `GET /api/health` returns the running version and whether the database answers (200, or 503 when it does not), so a deployment can confirm which release is live.
+- Issue templates for bug reports and feature requests.
+- Code owners for each area of the code, so every pull request is reviewed by the people responsible for it (#38, #41).
+- This changelog.
+
+## [0.1.0] - 2026-10-31
+
+First version, built by team PATRIOTS for the midterm.
+
+### Added
+- Email sign-up and sign-in with sessions, and role-based access for students, representatives and admins.
+- Representative verification and listing management with admin review.
+- Catalog search by subject and keyword, multi-criteria filters and sorting.
+- Ratings and reviews, and one-tap call and Telegram buttons on listings.
+- Uzbek, Russian and English interface, with responsive pages for phone, tablet and desktop.
+- CI pipeline that runs the tests on pushes to main and on pull requests.
+
+[Unreleased]: https://github.com/mahmudcoding/TeachWiz/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mahmudcoding/TeachWiz/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/mahmudcoding/TeachWiz/releases/tag/v0.1.0

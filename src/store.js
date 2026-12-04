@@ -136,6 +136,7 @@ export function openStore(filename = resolve('data/teachwiz.sqlite')) {
     ...providerStore(db),
     ...catalogStore(db),
     close: () => db.close(),
+    ping: () => db.prepare('SELECT 1 AS ok').get().ok === 1,
     userCounts: () => Object.fromEntries(db.prepare('SELECT role, count(*) AS count FROM users GROUP BY role').all()
       .map(({ role, count }) => [role, count])),
     findUser: (email) => db.prepare('SELECT * FROM users WHERE email = ?').get(email),
