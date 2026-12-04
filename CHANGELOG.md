@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+- Trial lesson requests: students ask a tutor or center for a trial lesson from its listing page, with a preferred time and a message. The provider accepts or declines with a reply from their account, and the student sees the answer in theirs.
+- Saved listings: a Save button on every listing card and listing page, and a working Saved page that lists them, so students can shortlist and compare tutors and centers. The list is kept in the browser, so it works without an account.
+
+### Changed
+- The database schema moves to version 6 for trial requests. It upgrades automatically on start; back up the database first, because earlier releases refuse a version 6 database.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
@@ -25,6 +34,7 @@ First version, built by team PATRIOTS for the midterm.
 - Uzbek, Russian and English interface, with responsive pages for phone, tablet and desktop.
 - CI pipeline that runs the tests on pushes to main and on pull requests.
 
-[Unreleased]: https://github.com/mahmudcoding/TeachWiz/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mahmudcoding/TeachWiz/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mahmudcoding/TeachWiz/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mahmudcoding/TeachWiz/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mahmudcoding/TeachWiz/releases/tag/v0.1.0
