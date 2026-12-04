@@ -94,10 +94,14 @@ This ticket includes a minimal listing submission/moderation flow to enforce the
 | GET | `/api/admin/listings` | Admin: oldest 100 pending listings, including representative verification status |
 | POST | `/api/admin/listings/review` | Admin: same review input as applications, using a listing UUID |
 | GET | `/api/listings` | Public: latest 100 publishable listings with provider name/type and title/description only |
+| POST | `/api/trials/request` | Student: `{ "listingId": "listing UUID", "preferredTime": "Weekdays after 17:00", "message": "Optional" }`; published listings only (404 otherwise), one waiting request per listing (409 for a second) |
+| GET | `/api/trials/mine` | Student: own trial lesson requests, newest first, with status and the provider's reply |
+| GET | `/api/trials/incoming` | Representative: requests for their own listings, waiting ones first, with the student's email |
+| POST | `/api/trials/respond` | Representative who owns the listing: `{ "id": "request UUID", "decision": "accepted", "note": "Optional reply" }` or `"declined"`; a second answer returns 409, other owners get 404 |
 
 Unknown input fields, including owner IDs, roles and approval states, are rejected. The session identifies the applicant and reviewer. All new writes use the same Origin, JSON content-type and 8 KiB request-size checks as authentication. Queue refresh loads the next entries after reviews; the UI reports when a queue reaches the 100-entry limit. Use **Refresh status** to reload applications and listings; account access is refreshed when the server reports a role change.
 
-SQLite schema version 5 is applied automatically at startup to fresh and version 1/2/3/4 databases without replacing users, password hashes, sessions or rate limits. Back up the database before upgrading. The previous binary rejects version 5, so rollback requires the matching database backup rather than running old code against the upgraded database.
+SQLite schema version 6 is applied automatically at startup to fresh and version 1–5 databases without replacing users, password hashes, sessions or rate limits. Version 6 (release 0.3.0) adds the `trial_requests` table. Back up the database before upgrading. Earlier releases reject version 6, so rollback requires the matching database backup rather than running old code against the upgraded database.
 
 ## Security and deployment boundaries
 
@@ -111,6 +115,10 @@ SQLite schema version 5 is applied automatically at startup to fresh and version
 ## Layout
 
 `src/server.js` serves the API and an explicit allowlist of static files. `src/access.js` defines role grants. `src/store.js` owns SQLite schema migrations and account persistence; `src/provider-store.js` handles transactional verification and publication, and `src/verification.js` validates those inputs. `src/password.js` owns credentials and password hashing. `src/create-admin.js` is the local provisioning command.
+
+**Saved listings.** Every listing card and listing page has a **Save** button. `/saved` shows the saved listings, newest first, so students can shortlist and compare tutors and centers. The list is kept in the browser's `localStorage` (`saved-listings.js`, up to 50 listings), so it works without an account; listings that are no longer published drop off when the page loads.
+
+**Trial lesson requests.** Signed-in students can ask a tutor or center for a trial lesson from its listing page, with a preferred time and an optional message; the provider sees the student's email so they can reply. Representatives see the requests for their own listings in their account and accept or decline each one with an optional reply, which the student then sees in their account. A student keeps at most one waiting request per listing (`src/trial-store.js`, `public/trials.js`).
 
 `public/` contains the responsive home (`/`), search (`/search`) and center profile (`/centers/bright-minds`) pages from [KAN-13](https://teachwiz.atlassian.net/browse/KAN-13). These pages, `/saved`, `/for-centers`, `/login` (`login.html` with `app.js`) and `/account` (`account.html` with `account.js`) share `ui.css` and a self-hosted Manrope font (SIL OFL, `public/fonts/Manrope-OFL.txt`). The account page exposes role-specific workspaces, admin totals and the verification/moderation UI (`verification.js`). `test/` exercises authentication, authorization, verification, publication, competing reviews, migration and UI asset serving. `test-support/` holds the shared HTTP test fixture.
 

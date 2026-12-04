@@ -342,3 +342,12 @@ a:hover { color: var(--brand); }
   .cta-row { flex-direction: column; }
   .center-page .site-header { display: none; }
   }
+/* Trial lesson requests: the listing-page form and the account lists */
+.trial-item { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); min-width: 0; }
+.trial-item h4 { margin: 0; overflow-wrap: anywhere; }
+.trial-item .status-badge { justify-self: start; }
+.trial-item > p { margin: 0; }
+.trial-details { display: grid; gap: 2px; }
+.trial-details .submitted-text { margin: 0 0 6px; }
+.trial-form .review-actions { justify-content: flex-start; }
+.trial-panel .status:empty, .trial-item .status:empty { display: none; }

@@ -1,4 +1,5 @@
 import { clearWorkflows, loadWorkflows } from './verification.js';
+import { clearTrials, loadTrials } from './trials.js';
 import { t } from './i18n.js';
 
 const byId = (id) => document.getElementById(id);
@@ -31,6 +32,7 @@ function setBusy(value) {
 function showUser(user) {
   currentUser = user;
   clearWorkflows();
+  clearTrials(byId('trials-panel'));
   byId('student-home').hidden = true;
   byId('workspace-panel').hidden = true;
   byId('workspace-title').textContent = '';
@@ -84,6 +86,7 @@ async function openWorkspace() {
   setCopy('workspace-title', workspaces.get(role).title);
   setCopy('workspace-description', workspaces.get(role).description);
   clearWorkflows();
+  clearTrials(byId('trials-panel'));
   byId('student-home').hidden = true;
   byId('workspace-counts').replaceChildren();
   byId('status').textContent = 'Loading your dashboard…';
@@ -115,6 +118,7 @@ async function openWorkspace() {
       byId('workspace-panel').hidden = false;
       byId('status').textContent = '';
       status.textContent = '';
+      await loadTrials(byId('trials-panel'), 'student');
       return;
     }
     if (result.workspace === 'student') {
@@ -132,6 +136,7 @@ async function openWorkspace() {
       },
     });
     if (currentUser?.role !== result.workspace) return;
+    if (result.workspace === 'representative') await loadTrials(byId('trials-panel'), 'representative');
     byId('workspace-panel').hidden = false;
     byId('status').textContent = '';
     status.textContent = '';

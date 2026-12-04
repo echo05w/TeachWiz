@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { openStore } from './store.js';
 import { credentials, hashPassword, verifyPassword } from './password.js';
 import { requirePermission } from './access.js';
-import { applicationInput, reviewInput, listingInput, listingUpdateInput, ratingInput } from './verification.js';
+import { applicationInput, reviewInput, listingInput, listingUpdateInput, ratingInput, trialRequestInput, trialResponseInput } from './verification.js';
 import { catalogQuery } from './catalog.js';
 
 const SESSION_SECONDS = 86_400;
@@ -15,6 +15,9 @@ const files = new Map([
   ['/listing', ['listing.html', 'text/html; charset=utf-8']],
   ['/catalog.js', ['catalog.js', 'text/javascript; charset=utf-8']],
   ['/catalog-view.js', ['catalog-view.js', 'text/javascript; charset=utf-8']],
+  ['/saved-listings.js', ['saved-listings.js', 'text/javascript; charset=utf-8']],
+  ['/saved.js', ['saved.js', 'text/javascript; charset=utf-8']],
+  ['/trials.js', ['trials.js', 'text/javascript; charset=utf-8']],
   ['/catalog-options.js', ['catalog-options.js', 'text/javascript; charset=utf-8']],
   ['/listing-fields.js', ['listing-fields.js', 'text/javascript; charset=utf-8']],
   ['/catalog.css', ['catalog.css', 'text/css; charset=utf-8']],
@@ -60,6 +63,10 @@ const apiRoutes = new Map([
   ['/api/listings/update', { method: 'POST', permission: 'listings:own' }],
   ['/api/admin/listings', { method: 'GET', permission: 'listings:review' }],
   ['/api/admin/listings/review', { method: 'POST', permission: 'listings:review' }],
+  ['/api/trials/request', { method: 'POST', permission: 'trials:request' }],
+  ['/api/trials/mine', { method: 'GET', permission: 'trials:request' }],
+  ['/api/trials/incoming', { method: 'GET', permission: 'trials:respond' }],
+  ['/api/trials/respond', { method: 'POST', permission: 'trials:respond' }],
 ]);
 
 function json(res, status, body) {
@@ -164,6 +171,8 @@ export async function createApp({ store, origin, secure = false, now = Date.now 
       }
       if (path === '/api/listings/mine') return json(res, 200, { listings: store.listingsFor(sessionUser.id) });
       if (path === '/api/admin/listings') return json(res, 200, { listings: store.pendingListings() });
+      if (path === '/api/trials/mine') return json(res, 200, { requests: store.trialsFor(sessionUser.id) });
+      if (path === '/api/trials/incoming') return json(res, 200, { requests: store.incomingTrials(sessionUser.id) });
       if (route.workspace) {
         const result = { workspace: route.workspace, user: sessionUser };
         if (route.workspace === 'admin') {
@@ -194,6 +203,12 @@ export async function createApp({ store, origin, secure = false, now = Date.now 
       }
       if (path === '/api/admin/listings/review') {
         return json(res, 200, { listing: store.reviewListing(sessionUser.id, reviewInput(body), now()) });
+      }
+      if (path === '/api/trials/request') {
+        return json(res, 201, { request: store.requestTrial(sessionUser.id, trialRequestInput(body), now()) });
+      }
+      if (path === '/api/trials/respond') {
+        return json(res, 200, { request: store.respondTrial(sessionUser.id, trialResponseInput(body), now()) });
       }
       if (path === '/api/auth/logout') {
         store.deleteSession(tokenFrom(req));

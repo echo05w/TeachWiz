@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { providerStore } from './provider-store.js';
 import { catalogStore } from './catalog.js';
+import { trialStore } from './trial-store.js';
 
 export const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -13,7 +14,7 @@ export function openStore(filename = resolve('data/teachwiz.sqlite')) {
   if (filename !== ':memory:') chmodSync(filename, 0o600);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 5) {
+  if (version > 6) {
     db.close();
     throw new Error('Database schema is newer than this application.');
   }
@@ -132,9 +133,32 @@ export function openStore(filename = resolve('data/teachwiz.sqlite')) {
     COMMIT;
   `);
 
+  // 0.3.0: students request trial lessons; the listing's owner accepts or declines.
+  if (version < 6) db.exec(`
+    BEGIN IMMEDIATE;
+    CREATE TABLE IF NOT EXISTS trial_requests (
+      id TEXT PRIMARY KEY,
+      listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+      student_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      preferred_time TEXT NOT NULL CHECK (length(trim(preferred_time)) BETWEEN 1 AND 120),
+      message TEXT NOT NULL DEFAULT '' CHECK (length(message) <= 500),
+      status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'declined')),
+      response_note TEXT NOT NULL DEFAULT '' CHECK (length(response_note) <= 300),
+      created_at INTEGER NOT NULL,
+      decided_at INTEGER,
+      CHECK ((status = 'pending' AND decided_at IS NULL) OR (status != 'pending' AND decided_at IS NOT NULL))
+    ) STRICT;
+    CREATE UNIQUE INDEX IF NOT EXISTS trial_requests_waiting ON trial_requests(listing_id, student_id) WHERE status = 'pending';
+    CREATE INDEX IF NOT EXISTS trial_requests_student ON trial_requests(student_id, created_at);
+    CREATE INDEX IF NOT EXISTS trial_requests_listing ON trial_requests(listing_id, created_at);
+    PRAGMA user_version = 6;
+    COMMIT;
+  `);
+
   return {
     ...providerStore(db),
     ...catalogStore(db),
+    ...trialStore(db),
     close: () => db.close(),
     ping: () => db.prepare('SELECT 1 AS ok').get().ok === 1,
     userCounts: () => Object.fromEntries(db.prepare('SELECT role, count(*) AS count FROM users GROUP BY role').all()
