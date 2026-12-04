@@ -79,6 +79,12 @@ export function listingInput(body) {
 }
 
 // KAN-11: an edit carries the listing's own UUID plus the complete replacement content.
+// Removing a listing needs only its UUID; any other field is rejected rather than ignored.
+export function listingDeleteInput(body) {
+  fields(body, ['id']);
+  return submissionId(body.id);
+}
+
 export function listingUpdateInput(body) {
   fields(body, ['id', ...listingFields]);
   const { id, ...details } = body;

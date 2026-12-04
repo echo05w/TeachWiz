@@ -91,6 +91,7 @@ This ticket includes a minimal listing submission/moderation flow to enforce the
 | GET | `/api/listings/mine` | Student/representative: own listings, decision notes and actual `published` state |
 | POST | `/api/listings/submit` | Student/representative with an application: `{ "title": "Algebra lessons", "description": "Lesson details" }` plus the optional catalog and profile fields below; always private and pending |
 | POST | `/api/listings/update` | Owner only: `{ "id": "listing UUID", ...full replacement content }`; returns the listing to `pending` (KAN-11) |
+| POST | `/api/listings/delete` | Owner only: `{ "id": "listing UUID" }`; removes the listing from search and from the owner's list. Refused with 409 while students have waiting trial requests for it; answered requests are deleted with it |
 | GET | `/api/admin/listings` | Admin: oldest 100 pending listings, including representative verification status |
 | POST | `/api/admin/listings/review` | Admin: same review input as applications, using a listing UUID |
 | GET | `/api/listings` | Public: latest 100 publishable listings with provider name/type and title/description only |

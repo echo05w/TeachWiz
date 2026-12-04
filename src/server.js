@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { openStore } from './store.js';
 import { credentials, hashPassword, verifyPassword } from './password.js';
 import { requirePermission } from './access.js';
-import { applicationInput, reviewInput, listingInput, listingUpdateInput, ratingInput, trialRequestInput, trialResponseInput } from './verification.js';
+import { applicationInput, reviewInput, listingInput, listingUpdateInput, listingDeleteInput, ratingInput, trialRequestInput, trialResponseInput } from './verification.js';
 import { catalogQuery } from './catalog.js';
 
 const SESSION_SECONDS = 86_400;
@@ -61,6 +61,7 @@ const apiRoutes = new Map([
   ['/api/listings/mine', { method: 'GET', permission: 'listings:own' }],
   ['/api/listings/submit', { method: 'POST', permission: 'listings:own' }],
   ['/api/listings/update', { method: 'POST', permission: 'listings:own' }],
+  ['/api/listings/delete', { method: 'POST', permission: 'listings:own' }],
   ['/api/admin/listings', { method: 'GET', permission: 'listings:review' }],
   ['/api/admin/listings/review', { method: 'POST', permission: 'listings:review' }],
   ['/api/trials/request', { method: 'POST', permission: 'trials:request' }],
@@ -200,6 +201,10 @@ export async function createApp({ store, origin, secure = false, now = Date.now 
       }
       if (path === '/api/listings/update') {
         return json(res, 200, { listing: store.updateListing(sessionUser.id, listingUpdateInput(body), now()) });
+      }
+      if (path === '/api/listings/delete') {
+        store.deleteListing(sessionUser.id, listingDeleteInput(body));
+        return json(res, 200, { deleted: true });
       }
       if (path === '/api/admin/listings/review') {
         return json(res, 200, { listing: store.reviewListing(sessionUser.id, reviewInput(body), now()) });

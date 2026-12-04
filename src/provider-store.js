@@ -123,6 +123,19 @@ export function providerStore(db) {
         return { ...listing(input.id), published: false };
       });
     },
+    // Owners remove their own listing. Students with a waiting trial request must be answered first, so
+    // no request disappears unanswered; answered requests are deleted with the listing (ON DELETE CASCADE).
+    deleteListing(userId, listingId) {
+      return transaction(() => {
+        requireRole(userId, ['student', 'representative']);
+        const row = db.prepare('SELECT user_id FROM listings WHERE id = ?').get(listingId);
+        if (!row || row.user_id !== userId) fail(404, 'Listing not found.');
+        if (db.prepare("SELECT 1 FROM trial_requests WHERE listing_id = ? AND status = 'pending'").get(listingId)) {
+          fail(409, 'Answer the waiting trial requests before removing this listing.');
+        }
+        db.prepare('DELETE FROM listings WHERE id = ?').run(listingId);
+      });
+    },
     pendingListings() {
       return db.prepare(`SELECT l.id, l.user_id, u.email AS applicantEmail FROM listings l
         JOIN users u ON u.id = l.user_id WHERE l.status = 'pending' ORDER BY l.rowid LIMIT 100`).all()

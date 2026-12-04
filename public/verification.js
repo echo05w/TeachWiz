@@ -239,7 +239,24 @@ export async function loadWorkflows(role, controls) {
     // KAN-11: owners edit in place; every saved edit goes back to review and stays private until approved again.
     const actions = node('div', '', 'listing-actions');
     const edit = node('button', 'Edit listing', 'btn'); edit.type = 'button'; edit.setAttribute('aria-expanded', 'false');
-    actions.append(edit); card.append(actions);
+    const remove = node('button', 'Remove listing', 'btn'); remove.type = 'button'; remove.setAttribute('aria-expanded', 'false');
+    actions.append(edit, remove); card.append(actions);
+    // Removing is permanent, so the owner confirms inside the card before anything is sent.
+    let removal;
+    remove.addEventListener('click', () => {
+      if (!removal) {
+        removal = node('div', '', 'panel listing-removal');
+        removal.append(node('p', `Remove "${listing.title}"? Students will no longer see it, and its answered trial requests are deleted. This cannot be undone.`));
+        const cancelRemoval = node('button', 'Keep listing', 'btn'); cancelRemoval.type = 'button';
+        cancelRemoval.addEventListener('click', () => { removal.hidden = true; remove.setAttribute('aria-expanded', 'false'); remove.focus(); });
+        const confirmRemoval = node('button', 'Remove permanently', 'btn btn-primary'); confirmRemoval.type = 'button';
+        confirmRemoval.addEventListener('click', () => run(() => api('/api/listings/delete', { id: listing.id }), 'Listing removed.'));
+        const choices = node('div', '', 'review-actions'); choices.append(cancelRemoval, confirmRemoval);
+        removal.append(choices);
+        card.append(removal);
+      } else removal.hidden = !removal.hidden;
+      remove.setAttribute('aria-expanded', String(!removal.hidden));
+    });
     let editor;
     edit.addEventListener('click', () => {
       if (!editor) {
