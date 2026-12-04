@@ -40,6 +40,7 @@ const files = new Map([
 ]);
 
 const apiRoutes = new Map([
+  ['/api/health', { method: 'GET', public: true }],
   ['/api/auth/signup', { method: 'POST', public: true }],
   ['/api/auth/login', { method: 'POST', public: true }],
   ['/api/auth/logout', { method: 'POST', public: true }],
@@ -95,6 +96,7 @@ export async function createApp({ store, origin, secure = false, now = Date.now 
     return /^[a-f0-9]{64}$/.test(token) ? token : '';
   };
   const dummyHash = await hashPassword(randomBytes(32).toString('hex'));
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const assets = new Map(await Promise.all([...files].map(async ([url, [name, type]]) =>
     [url, { body: await readFile(new URL(`../public/${name}`, import.meta.url)), type }])));
   let activeHashes = 0;
@@ -141,6 +143,11 @@ export async function createApp({ store, origin, secure = false, now = Date.now 
       }
       if (providerMatch && req.method === 'GET') {
         return json(res, 200, { reviews: store.reviewsFor(providerMatch[1]) });
+      }
+      if (path === '/api/health') {
+        let database = 'ok';
+        try { if (!store.ping()) database = 'unavailable'; } catch { database = 'unavailable'; }
+        return json(res, database === 'ok' ? 200 : 503, { status: database === 'ok' ? 'ok' : 'degraded', version, database });
       }
       if (path === '/api/auth/session') return json(res, 200, { user: sessionUser });
       if (path === '/api/verification') return json(res, 200, {

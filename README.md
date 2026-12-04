@@ -40,6 +40,7 @@ All write requests require an `Origin` header equal to `APP_ORIGIN` and `Content
 
 | Method | Endpoint | Request / behavior |
 | --- | --- | --- |
+| GET | `/api/health` | Public: `{ "status", "version", "database" }`; the running version from `package.json`, 200 when the database answers, otherwise 503 with `"status": "degraded"`. Shows which release is deployed |
 | POST | `/api/auth/signup` | `{ "email": "you@example.com", "password": "a long unique passphrase" }`; creates a student and session (201) |
 | POST | `/api/auth/login` | Same input; creates a new session and revokes the session presented in the request (200) |
 | GET | `/api/auth/session` | Returns `{ user: { id, email, role } }`, or 401 |
